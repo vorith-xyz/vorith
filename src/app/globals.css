@@ -19,7 +19,6 @@
 }
 
 :root {
-  --outer: #080808;
   --ground: #0e0e0d;
   --alt: #151412;
   --panel: #121211;
@@ -38,7 +37,6 @@
   --warn-bg: rgba(242, 193, 78, 0.09);
   --bad: #ff5468;
   --bad-bg: rgba(255, 84, 104, 0.1);
-  --frame: 1600px;
   --col: 1308px;
   --gutter: 66px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -56,12 +54,12 @@
 
 @layer base {
   html {
-    background: var(--outer);
+    background: var(--ground);
     color-scheme: dark;
     scroll-behavior: smooth;
   }
   body {
-    background: var(--outer);
+    background: var(--ground);
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 15px;
@@ -105,10 +103,9 @@
 
 @layer components {
   /* ---------- frame + layout ---------- */
+  /* Full-bleed page: no dark side gutters on wide screens; content width is still capped by .wrap. */
   .frame {
-    max-width: var(--frame);
-    margin: 0 auto;
-    background: var(--ground);
+    width: 100%;
     min-height: 100vh;
   }
   .wrap {

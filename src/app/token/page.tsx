@@ -1,7 +1,6 @@
 import { BRAND, CHAIN, TOKEN, buyUrl, chartUrl } from "@/config/brand";
 import { CaBox } from "@/components/site/CaCopy";
 import { PageHead, Tag } from "@/components/site/Kick";
-import { MarkGlyph } from "@/components/site/Mark";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
@@ -28,7 +27,7 @@ export default function TokenPage() {
       <div className="wrap grid gap-6 pb-28 lg:grid-cols-2">
         <section className="panel grid content-start gap-5" data-testid="token-panel">
           <div className="flex items-center gap-4">
-            <MarkGlyph size={52} />
+            <img src="/brand/mark-tile.webp?v=613be1ce" alt={`${BRAND.symbol} token logo`} width={52} height={52} className="rounded-[10px]" data-testid="token-logo" />
             <div>
               <p className="text-[22px]">{BRAND.tokenName}</p>
               <p className="text-[12.5px] muted">

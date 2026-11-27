@@ -1,20 +1,11 @@
 /*
- * Vorith mark (placeholder until the owner's logo lands; referensi/tools/apply-owner-assets.mjs swaps in an <img>): a pixel "V"
- * whose right arm is the signal orange, drawn on a 5×5 grid like the reference's pixel logo.
+ * Vorith mark: the owner's orange mark (public/brand/mark.webp, built by referensi/tools/apply-owner-assets.mjs; bump ?v= when it
+ * changes). Plain <img>, not next/image, so small sizes never render blank; not a mask, so the owner's orange stays exact.
  */
-const CELLS: [number, number, boolean][] = [
-  [0, 0, false], [0, 1, false], [1, 2, false], [1, 3, false], [2, 4, true],
-  [4, 0, true], [4, 1, true], [3, 2, true], [3, 3, true],
-];
+const MARK_SRC = "/brand/mark.webp?v=c2d1f95d";
 
 export function MarkGlyph({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges">
-      {CELLS.map(([x, y, o]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={o ? "var(--orange)" : "var(--ink)"} />
-      ))}
-    </svg>
-  );
+  return <img src={MARK_SRC} alt="" width={size} height={size} style={{ width: size, height: size }} data-testid="brand-mark" aria-hidden="true" />;
 }
 
 export function Wordmark() {
