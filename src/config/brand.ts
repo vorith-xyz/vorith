@@ -22,7 +22,7 @@ const SLUG = "vorith";
 const TICKER = "VORITH";
 const DOMAIN = "vorith.xyz";
 /** X account of the project (the owner's handle, exactly as written in the order). */
-const X_HANDLE = "vorith";
+const X_HANDLE = "vorithxyz";
 
 export const BRAND = {
   name: NAME,
