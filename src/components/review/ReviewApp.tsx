@@ -262,7 +262,7 @@ export function ReviewApp() {
     <div className="wrap pb-28">
       {linkErr ? <p className="note bad mb-6">Review link refused: {linkErr}</p> : null}
       <div className="grid-app">
-        <div className="grid gap-5 min-w-0">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {/* 1 · Ask */}
           <section className="panel" data-reveal="">
             <div className="panel-h">
@@ -446,7 +446,7 @@ export function ReviewApp() {
         </div>
 
         {/* 4 · Decide (sticky side column) */}
-        <aside className="grid gap-4 min-[1021px]:sticky min-[1021px]:top-[96px]">
+        <aside className="grid min-w-0 grid-cols-1 gap-4 min-[1021px]:sticky min-[1021px]:top-[96px]">
           <section className="panel" data-testid="decide">
             <div className="panel-h">
               <span className="l">04 — Decide</span>
