@@ -42,7 +42,7 @@ export const BRAND = {
   x: `https://x.com/${X_HANDLE}`,
   xHandle: `@${X_HANDLE}`,
   // Public source repository: none yet, so the link stays hidden.
-  github: "https://github.com",
+  github: "https://github.com/vorith-xyz/vorith",
   ca: CA,
 } as const;
 
