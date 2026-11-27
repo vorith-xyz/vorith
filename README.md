@@ -11,7 +11,7 @@ This repository is the working code behind https://vorith.xyz.
 - **What runs today.** The review board: a request parser, a built-in drafter, a decoder for ETH sends, ERC-20 transfers, transferFrom, approvals and allowance increases or decreases, the two-column diff, 18 fixed warning rules, a dry run (`eth_call` and `eth_estimateGas` from the sender), review links, a draft endpoint for assistants (`/api/draft`), a review queue in your browser, and a practice vault that runs the contract's rules on play money.
 - **No language model.** The parser and the drafter are plain, deterministic code. Missing or vague details ("all", "max", "1k", an unknown symbol) become questions, never guesses. Drafts from your own assistant are pasted in or opened through a review link.
 - **Live data.** Block, gas, the Chainlink ETH/USD feed, USDG and every dry run are read from Robinhood Chain through the site's own rate-limited relay.
-- **The contract.** `VorithReviewVault` is a two-step ERC-20 send with a cancellable review window. It is written and tested (unit, fuzz, invariant and fork tests) but **not deployed yet**. It holds tokens only while a draft waits, so it needs an independent security review before real volumes.
+- **The contract.** `VorithReviewVault` is a two-step ERC-20 send with a cancellable review window. It is written and tested (unit, fuzz, invariant and fork tests) and live on Robinhood Chain at `0xabfa53410f1a6b03984428c91dd1b5c0535b69f7` (verified source on Blockscout). It holds tokens only while a draft waits, so it needs an independent security review before real volumes.
 - **Planned, not built.** Swaps and multi-step drafts, an assistant plug-in endpoint, batch simulation, reports, and token features.
 - **What nothing here claims.** A clean review means the draft matches what you asked and the dry run passed. It does not tell you who owns an address, whether a token's own code behaves, or what changes on chain after the review. No promised value for $VORITH.
 
@@ -19,7 +19,7 @@ This repository is the working code behind https://vorith.xyz.
 
 | Path | What it is |
 |---|---|
-| `src/app/` | Pages (`/`, `/review`, `/queue`, `/vault`, `/method`, `/token`, `/deploy` on localhost only) and API routes (`/api/draft`, `/api/vault`, `/api/vault/activity`, `/api/chain`, `/api/rpc`). |
+| `src/app/` | Pages (`/`, `/review`, `/queue`, `/vault`, `/method`, `/token`) and API routes (`/api/draft`, `/api/vault`, `/api/vault/activity`, `/api/chain`, `/api/rpc`). |
 | `src/lib/review/` | Parser, drafter, decoder, diff and warning rules, review links, the queue, the browser dry run, practice drafts. |
 | `src/lib/vault/` | Reason bits and limits of the vault (checked against the Solidity source) and the practice vault. |
 | `src/lib/server/` | Chain reads, vault reads and event scan, store, responses. |
@@ -52,7 +52,7 @@ The fork tests need a Robinhood Chain RPC: `forge test --match-contract Fork --f
 
 ### What was checked for this snapshot
 
-2026-11-27 (UTC), Node.js 25.8.2, forge 1.5.1: `npm run typecheck` exit 0; `npm test` 59 pass / 0 fail (parser, decoder, diff rows and warning rules incl. allowance increases, practice drafts, review links, draft hash, review queue incl. Failed and timed-out sends, reason-bit and limit parity with the Solidity source, practice vault, relay, rate limits, verify-deployment); `npm run build` 21 routes; `forge test` 27 unit and fuzz tests + 4 invariant tests passed (1,024 fuzz runs, 64 x 48 invariant calls); 3 fork tests passed against Robinhood Chain with the real USDG. An end-to-end run on an anvil fork of Robinhood Chain (chain id 4663) passed 9 of 9: wallet dialog and network add, navbar widths, a practice draft rejected for its amount, a direct 5 USDG send with a clean diff and a passing dry run, an unlimited approval and a reverting send blocked, an allowance increase shown with its total, the review vault (queue, cancel, queue, wait 24 hours, execute), the practice vault, and the draft endpoint; `verify-deployment` MATCH on the fork deployment and MISMATCH for a wrong address. Not run: anything on mainnet (the vault is not deployed).
+2026-11-27 (UTC), Node.js 25.8.2, forge 1.5.1: `npm run typecheck` exit 0; `npm test` 59 pass / 0 fail (parser, decoder, diff rows and warning rules incl. allowance increases, practice drafts, review links, draft hash, review queue incl. Failed and timed-out sends, reason-bit and limit parity with the Solidity source, practice vault, relay, rate limits, verify-deployment); `npm run build` 20 routes; `forge test` 27 unit and fuzz tests + 4 invariant tests passed (1,024 fuzz runs, 64 x 48 invariant calls); 3 fork tests passed against Robinhood Chain with the real USDG. An end-to-end run on an anvil fork of Robinhood Chain (chain id 4663) passed 9 of 9: wallet dialog and network add, navbar widths, a practice draft rejected for its amount, a direct 5 USDG send with a clean diff and a passing dry run, an unlimited approval and a reverting send blocked, an allowance increase shown with its total, the review vault (queue, cancel, queue, wait 24 hours, execute), the practice vault, and the draft endpoint; `verify-deployment` MATCH on the fork deployment and MISMATCH for a wrong address. Deployment check 2026-11-27: `verify-deployment` MATCH against the mainnet vault (runtime and creation input byte for byte). Not run: drafts queued on mainnet.
 
 ## Look at the site
 
@@ -68,7 +68,7 @@ Open http://localhost:6900. Everything works with no configuration: practice dra
 
 | Contract | Address | Explorer |
 |---|---|---|
-| VorithReviewVault (with the internal library VorithPolicyMath) | not deployed yet | — |
+| VorithReviewVault (with the internal library VorithPolicyMath) | `0xabfa53410f1a6b03984428c91dd1b5c0535b69f7` | [Blockscout](https://robinhoodchain.blockscout.com/address/0xabfa53410f1a6b03984428c91dd1b5c0535b69f7) |
 
 `queue(token, to, amount, draftHash)` moves exactly `amount` of one ERC-20 from the sender into the vault for that draft (the amount received is measured; fee-on-transfer tokens are refused). The review window is 24 hours for a recipient the wallet never paid through the vault and 15 minutes after that, or what the wallet sets (5 minutes to 14 days). The sender can `cancel` at any time while the draft is queued and gets the tokens back; after the window the sender can `execute`, which pays the recipient fixed at queue time, for up to 7 days. Each wallet can set its own windows and, per token, a maximum per draft and a cooldown; tightening applies at once, loosening waits out the wallet's current first-time window. No owner or admin, no fee, no upgrade, not payable. Every refusal has a view that returns reason bits before anyone signs (`checkQueue`, `checkExecute`, `checkCancel`).
 
@@ -76,6 +76,12 @@ Open http://localhost:6900. Everything works with no configuration: practice dra
 
 ```
 npm run verify-deployment -- --vault <address> --vault-tx <creation tx>
+```
+
+For the live vault:
+
+```
+npm run verify-deployment -- --vault 0xabfa53410f1a6b03984428c91dd1b5c0535b69f7 --vault-tx 0x00f4a82761f6e61e87a66895fd7a0f861351d8a25ba290f41a0cde51f5e5186e
 ```
 
 The script compares the runtime bytecode on Robinhood Chain with the build in this repository, checks the creation transaction byte for byte, and prints MATCH or the first difference.
@@ -119,7 +125,7 @@ $VORITH is the community token of Vorith on Robinhood Chain. Contract address: a
 | `STORE_KEY_PREFIX` | Key prefix in a shared store | text, default `vorith:` |
 
 3. Point the domain at the host and check `/` (200) and `/api/chain` (JSON with a block number).
-4. Contract: deploy `VorithReviewVault` (no constructor arguments) from your own wallet, put the address, block and transaction into `src/config/contracts.ts`, and run `npm run verify-deployment`.
+4. Contract: deploy `VorithReviewVault` (no constructor arguments) from your own wallet (one creation transaction), put the address, block and transaction into `src/config/contracts.ts`, and run `npm run verify-deployment`.
 
 ## Contributing
 

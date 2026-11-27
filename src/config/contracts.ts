@@ -1,19 +1,19 @@
 import { isAddress } from "@/config/brand";
 
 /*
- * Vorith's own contract on Robinhood Chain (chain 4663). NOT deployed yet: the owner deploys it from /deploy (localhost only),
- * then pastes the three values below and runs `npm run verify-deployment -- --vault <address> --vault-tx <tx>` (prints MATCH).
+ * Vorith's own contract on Robinhood Chain (chain 4663). Deployed 27 Nov 2026 by the owner; address, block and creation tx
+ * below. Check it yourself: `npm run verify-deployment -- --vault <address> --vault-tx <tx>` prints MATCH.
  *   vault  VorithReviewVault (+ internal library VorithPolicyMath, inlined): a two-step ERC-20 send. queue() moves the tokens of
  *          one reviewed draft into the vault, the sender can cancel during the review window (tokens come back), execute()
  *          after the window pays the recipient fixed at queue time. Longer window for first-time recipients, per-wallet
  *          policy (max per draft, cooldown; loosening waits). No admin, no fee, no upgrade, not payable.
  */
 const DEPLOYED = {
-  vault: "TBA",
+  vault: "0xabfa53410f1a6b03984428c91dd1b5c0535b69f7",
   /** Block of the deployment transaction (log scans start here). */
-  block: 0,
+  block: 124236828,
   /** Creation transaction. */
-  tx: "",
+  tx: "0x00f4a82761f6e61e87a66895fd7a0f861351d8a25ba290f41a0cde51f5e5186e",
 };
 
 /**
